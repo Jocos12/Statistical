@@ -1,0 +1,483 @@
+---
+title: "MyJoFinal"
+output: html_document
+date: "2025-10-18"
+---
+```{r}
+library(readxl)
+library(ggplot2)
+```
+```{r}
+getwd()
+```
+```{r}
+Final <- read_excel("DataFile.xls")
+```
+```{r}
+View(Final)
+```
+```{r}
+head(Final)
+```
+```{r}
+tail(Final)
+```
+```{r}
+str(Final)
+```
+```{r}
+dim(Final)
+```
+```{r}
+names(Final)
+```
+```{r}
+colSums(is.na(Final))
+```
+```{r}
+summary(Final)
+```
+```{r}
+sum(duplicated(Final))
+```
+```{r}
+table(Final$Province)
+table(Final$District)
+table(Final$Sex)
+table(Final$Age)
+table(Final$Outcome)
+table(Final$Final_Status)
+```
+```{r}
+table(Final$Province)
+```
+```{r}
+table(Final$District)
+```
+```{r}
+table(Final$Sex)
+```
+```{r}
+table(Final$Age)
+```
+```{r}
+table(Final$Outcome)
+```
+```{r}
+table(Final$Status)
+```
+```{r}
+names(Final)
+```
+```{r}
+str(Final)
+```
+```{r}
+min(Final$Age, na.rm = TRUE)
+```
+```{r}
+max(Final$Age, na.rm = TRUE)
+```
+```{r}
+sum(Final$Age < 0, na.rm = TRUE)
+```
+```{r}
+sum(Final$Age > 120, na.rm = TRUE)
+```
+```{r}
+range(Final$`Date of onset`, na.rm = TRUE)
+```
+```{r}
+unique(Final$Province)
+```
+```{r}
+unique(Final$District)
+```
+```{r}
+unique(Final$Sex)
+```
+```{r}
+unique(Final$Outcome)
+```
+```{r}
+unique(Final$Status)
+```
+```{r}
+table(Final$Sex)
+```
+```{r}
+unique(Final$Sex)
+```
+```{r}
+Final$Sex <- toupper(Final$Sex)
+```
+```{r}
+Final$Sex <- trimws(Final$Sex)
+```
+```{r}
+Final$Sex[Final$Sex == "MALE" | Final$Sex == "M"] <- "M"
+```
+```{r}
+Final$Sex[Final$Sex == "FEMALE" | Final$Sex == "F"] <- "F"
+```
+```{r}
+table(Final$Sex)
+```
+```{r}
+sum(is.na(Final$Sex))
+```
+```{r}
+Final$Age <- as.numeric(as.character(Final$Age))
+```
+```{r}
+Final$AgeGroup <- cut(Final$Age,
+                      breaks = c(-Inf, 5, 15, 25, 50, Inf),
+                      labels = c("Less than 5 years",
+                                 "5-14 years",
+                                 "15-24 years",
+                                 "25-49 years",
+                                 "50 years and above"),
+                      right = FALSE)
+```
+```{r}
+class(Final$Age)
+```
+```{r}
+str(Final$Age)
+```
+```{r}
+head(Final$Age,20)
+```
+```{r}
+sum(is.na(Final$Age))
+```
+```{r}
+table(Final$AgeGroup)
+```
+```{r}
+table(Final$AgeGroup, Final$Age)
+```
+```{r}
+sum(is.na(Final$AgeGroup))
+```
+```{r}
+summary(Final$AgeGroup)
+```
+```{r}
+total_cases <- nrow(Final)
+total_cases
+```
+```{r}
+table_province <- table(Final$Province)
+table_province
+```
+```{r}
+prop.table(table_province) * 100
+```
+```{r}
+table_district <- table(Final$District)
+table_district
+```
+```{r}
+prop.table(table_district)*100
+```
+```{r}
+barplot(table_province,
+        main = "Number of cases by Province",
+        xlab = "Province",
+        ylab = "Number of cases",
+        col = "skyblue")
+```
+```{r}
+barplot(table_district,
+        main = "Number of cases by District",
+        xlab ="District",
+        ylab = "Number of cases",
+        col = "lightgreen",
+        las = 2)
+```
+```{r}
+Final$Date_of_onset <- as.Date(Final$`Date of onset`)
+```
+```{r}
+deaths <- sum(Final$Outcome == "Dead", na.rm = TRUE)
+deaths
+```
+```{r}
+cfr <- (deaths / total_cases) * 100 
+cfr
+```
+```{r}
+table_outcome <- table(Final$Outcome)
+table_outcome
+```
+```{r}
+prop.table(table_outcome) * 100
+```
+```{r}
+table_age <-table(Final$AgeGroup)
+table_age
+```
+```{r}
+prop.table(table_age) * 100
+```
+```{r}
+barplot(table_age,
+        main = "Number of cases by Age Group",
+        xlab ="Age Group",
+        ylab ="Number of cases",
+        col = "coral",
+        las = 2)
+```
+```{r}
+children_under5 <- sum(Final$Age < 5, na.rm = TRUE)
+children_under5
+```
+```{r}
+(children_under5/total_cases)*100
+```
+```{r}
+table_sex <- table(Final$Sex)
+table_sex
+```
+```{r}
+prop.table(table_sex) * 100
+```
+```{r}
+barplot(table_sex,
+        main = "Number of cases by Sex",
+        xlab = "Sex",
+        ylab = "Number of cases",
+        col = c("pink", "lightblue"))
+```
+```{r}
+chi_age <- chisq.test(table_age)
+chi_age
+```
+```{r}
+chi_sex <-chisq.test(table_sex)
+chi_sex
+```
+```{r}
+table_district_outcome <- table(Final$District, Final$Outcome)
+table_district_outcome
+```
+```{r}
+cases_by_date <- table(Final$Date_of_onset)
+dates <- as.Date(names(cases_by_date))
+counts <- as.numeric(cases_by_date)
+```
+```{r}
+plot(dates,counts,
+     type = "h",
+     main = "Epidemic Curve",
+xlab = "Date of Onset",
+ylab = "Number of cases",
+col = "red",
+lwd = 3)
+lines(dates, counts, col = "darkred")
+```
+```{r}
+hist(Final$Date_of_onset,
+     breaks = "weeks",
+     main = "Epidemic curve By Week",
+     xlab = "Date of Onset",
+     ylab ="Number of cases",
+     col= "orange")
+```
+```{r}
+recovered <- sum(Final$Outcome == "Recovered" | Final$Outcome == "Alive", na.rm =TRUE)
+recovered
+```
+```{r}
+recovery_rate <- (recovered / total_cases) * 100
+recovery_rate
+```
+```{r}
+pie(table_outcome,
+    main = "Distribution of Outcomes",
+    col = rainbow(length(table_outcome)))
+```
+```{r}
+cat("Total cases:", total_cases, "\n")
+cat("Deaths:", deaths, "\n")
+cat("Case Fatality Rate:", round(cfr, 2), "%\n")
+cat("Recovery Rate:", round(recovery_rate, 2), "%\n")
+cat("Most affected age group:", names(which.max(table_age)), "\n")
+cat("Most affected province:", names(which.max(table_province)), "\n")
+cat("Most affected district:", names(which.max(table_district)), "\n")
+cat("Children under 5:", children_under5, "\n")
+```
+```{r}
+ggplot(Final, aes(x = Province)) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Cases by Province", x = "Province", y = "Number of Cases") +
+  theme_minimal()
+```
+```{r}
+ggplot(Final, aes(x = District)) +
+  geom_bar(fill = "darkgreen") +
+  labs(title = "Cases by District", x = "District", y = "Number of Cases") +
+  theme_minimal() +
+  coord_flip()
+```
+```{r}
+ggplot(Final, aes(x = AgeGroup)) +
+  geom_bar(fill = "coral") +
+  labs(title = "Cases by Age Group", x = "Age Group", y = "Number of Cases") +
+  theme_minimal() +
+  coord_flip()
+```
+```{r}
+ggplot(Final, aes(x = Sex, fill = Sex)) +
+  geom_bar() +
+  scale_fill_manual(values = c("F" = "pink", "M" = "lightblue")) +
+  labs(title = "Cases by Sex", x = "Sex", y = "Number of Cases") +
+  theme_minimal()
+```
+```{r}
+ggplot(Final, aes(x = Outcome)) +
+  geom_bar(fill = "orange") +
+  labs(title = "Cases by Outcome", x = "Outcome", y = "Number of Cases") +
+  theme_minimal() +
+  coord_flip()
+```
+```{r}
+Final_clean <- Final[!is.na(Final$Date_of_onset), ]
+ggplot(Final_clean, aes(x = Date_of_onset)) + 
+  geom_bar(fill = "red", color = "black") + 
+  labs(title = "Epidemic Curve", x = "Date of Onset", y = "Number of Cases") + 
+  theme_minimal()
+```
+```{r}
+ggplot(Final_clean, aes(x = Date_of_onset)) +
+  geom_bar(fill = "purple") +
+  labs(title = "Epidemic Curve by Week", x = "Date of Onset", y = "Number of Cases") +
+  theme_minimal()
+```
+```{r}
+ggplot(Final, aes(x = District, y = Age)) +
+  geom_boxplot(fill = "lightgreen") +
+  labs(title = "Age Distribution by District", x = "District", y = "Age") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r}
+ggplot(Final, aes(x = Province, y = Age)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(title = "Age Distribution by Province", x = "Province", y = "Age") +
+  theme_minimal()
+```
+```{r}
+table_province_outcome <- table(Final$Province, Final$Outcome)
+table_province_outcome
+```
+```{r}
+prop.table(table_province_outcome, 1) * 100
+```
+```{r}
+table_district_outcome <- table(Final$District, Final$Outcome)
+table_district_outcome
+```
+```{r}
+prop.table(table_district_outcome, 1) * 100
+```
+```{r}
+table_age_outcome <- table(Final$AgeGroup, Final$Outcome)
+table_age_outcome
+```
+```{r}
+prop.table(table_age_outcome, 1) * 100
+```
+```{r}
+table_sex_outcome <- table(Final$Sex, Final$Outcome)
+table_sex_outcome
+```
+```{r}
+prop.table(table_sex_outcome, 1) * 100
+```
+```{r}
+table_province_outcome_clean <- table_province_outcome[rowSums(table_province_outcome) > 0, 
+                                                        colSums(table_province_outcome) > 0]
+chi_province_outcome <- chisq.test(table_province_outcome_clean, simulate.p.value = TRUE, B = 10000)
+chi_province_outcome
+```
+```{r}
+chi_district_outcome <- chisq.test(table_district_outcome)
+chi_district_outcome
+```
+```{r}
+chi_age_outcome <- chisq.test(table_age_outcome)
+chi_age_outcome
+```
+```{r}
+cfr_by_province <- aggregate(Outcome == "Dead" ~ Province, data = Final, FUN = function(x) mean(x, na.rm = TRUE) * 100)
+names(cfr_by_province) <- c("Province", "CFR")
+cfr_by_province
+```
+```{r}
+cfr_by_district <- aggregate(Outcome == "Dead" ~ District, data = Final, FUN = function(x) mean(x, na.rm = TRUE) * 100)
+names(cfr_by_district) <- c("District", "CFR")
+cfr_by_district
+```
+```{r}
+cfr_by_age <- aggregate(Outcome == "Dead" ~ AgeGroup, data = Final, FUN = function(x) mean(x, na.rm = TRUE) * 100)
+names(cfr_by_age) <- c("AgeGroup", "CFR")
+cfr_by_age
+```
+```{r}
+cfr_by_sex <- aggregate(Outcome == "Dead" ~ Sex, data = Final, FUN = function(x) mean(x, na.rm = TRUE) * 100)
+names(cfr_by_sex) <- c("Sex", "CFR")
+cfr_by_sex
+```
+```{r}
+ggplot(Final, aes(x = Province, fill = Outcome)) +
+  geom_bar(position = "fill") +
+  labs(title = "Outcome by Province", x = "Province", y = "Proportion") +
+  theme_minimal()
+```
+```{r}
+ggplot(Final, aes(x = Sex, fill = Outcome)) +
+  geom_bar(position = "dodge") +
+  labs(title = "Outcome by Sex", x = "Sex", y = "Number of Cases") +
+  theme_minimal()
+```
+```{r}
+ggplot(Final, aes(x = AgeGroup, fill = Outcome)) +
+  geom_bar(position = "fill") +
+  labs(title = "Outcome by Age Group", x = "Age Group", y = "Proportion") +
+  theme_minimal() +
+  coord_flip()
+```
+```{r}
+cat("RECOMMENDATIONS FOR SURVEILLANCE AND OUTBREAK RESPONSE\n\n")
+cat("1. DATA QUALITY IMPROVEMENTS:\n")
+cat("- Standardize data entry formats for Sex, Outcome, and Status variables\n")
+cat("- Implement validation rules to prevent missing values\n")
+cat("- Train data entry clerks on consistent coding practices\n")
+cat("- Create data collection forms with dropdown menus\n\n")
+cat("2. SURVEILLANCE STRENGTHENING:\n")
+cat("- Focus resources on high-risk districts:", names(which.max(table_district)), "\n")
+cat("- Prioritize monitoring of children under 5 years (", round((children_under5/total_cases)*100, 1), "% of cases)\n")
+cat("- Enhance active case detection in", names(which.max(table_province)), "province\n")
+cat("- Establish daily reporting system for real-time monitoring\n\n")
+cat("3. RESPONSE INTERVENTIONS:\n")
+cat("- Deploy emergency teams to districts with highest CFR\n")
+cat("- Strengthen water and sanitation in affected areas\n")
+cat("- Conduct community health education campaigns\n")
+cat("- Establish oral rehydration points in high-burden districts\n\n")
+cat("4. TARGET POPULATIONS:\n")
+cat("- Most affected age group:", names(which.max(table_age)), "\n")
+cat("- Children under 5 require special attention\n")
+cat("- Equal focus needed across both sexes\n\n")
+cat("5. DATA MANAGEMENT:\n")
+cat("- Missing values found:", sum(colSums(is.na(Final))), "total\n")
+cat("- Implement electronic data capture systems\n")
+cat("- Conduct regular data quality audits\n")
+cat("- Ensure complete information on dates, outcomes, and demographics\n\n")
+cat("6. RESOURCE ALLOCATION:\n")
+cat("- Allocate resources based on case burden per district\n")
+cat("- Current CFR is", round(cfr, 2), "% - needs reduction through early treatment\n")
+cat("- Stock medical supplies in high-burden areas\n")
+cat("- Deploy mobile health teams to remote districts\n\n")
+```

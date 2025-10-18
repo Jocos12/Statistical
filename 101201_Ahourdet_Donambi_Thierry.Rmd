@@ -1,0 +1,206 @@
+---
+title: "Final Exam - R Programming"
+author: "Ahourdet Donambi Thierry 101201"
+date: "2025-05-25"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Overview
+The data is about cholera outbreak in two provinces of the country.  
+
+```{r}
+# loading libraries
+
+library(readr)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(lubridate)
+
+```
+# Loading dataset to R
+```{r}
+df <- readxl::read_excel("D:/Master's program/Semester 1/R Programming for Data Science/DataFile.xlsx")
+```
+
+# 1. Identify and list data quality issues with our dataset
+
+1. Let's Explore the data:
+
+```{r}
+# Variables names
+variable.names(df)
+
+# top 20 row
+head(df, 10)
+
+#bottom 20 row
+tail(df, 20)
+
+# Drop duplicate
+df <- distinct(df)
+
+# Data types
+str(df)
+
+# shape of the data
+dim(df)
+
+# Checking Missing Values
+#colSums(is.na(df))
+missing_values <- colSums(is.na(df))
+missing_percentage <- round((missing_values / nrow(df)) * 100, 2)
+data.frame(
+  Missing_Count = missing_values,
+  Missing_Percentage = missing_percentage
+)
+
+# Checking for Sex variable data
+print(unique(df$Sex))
+
+# Checking Age variable data
+print(unique(df$Age))
+
+# Total n8umber of missing values
+sum(is.na(df))
+
+
+
+```
+
+After exploring the dataset, I can say that:
+
+- Age: data are not in the same forme, and are not group in classes.
+- Sex: data are not in the same forme as well.
+- We have 18405 missing values.
+
+
+# 2. Harmonize the codification of the the variance "Sex"
+
+```{r}
+# Using case_when() to standardize 
+df$Sex <- case_when( tolower(df$Sex) %in% c("male", "m") ~ "M", tolower(df$Sex) %in% c("female", "f") ~ "F", TRUE ~ df$Sex)
+
+# Remove Sex == 3y11m from the dataset
+df <- df %>%
+  filter(!Sex == "3y11m")
+```
+
+
+# 3. Recode the variable "Age" into "AgeGroup"
+
+```{r}
+variable.names(df)
+```
+
+
+# 4. Perform the statistical analyses required and produce outputs(graphs and tables)
+
+1. Number of Cases by District
+
+```{r}
+District1 <- df %>%
+  filter(District == "District 1")
+District2 <- df %>%
+  filter(District == "District 2")
+p1 <- nrow(District1)
+p2 <- nrow(District2)
+
+
+case_district <- data.frame(
+  district = c("District1", "District2"),
+  percentage = c(p1,p2)
+)
+
+
+ggplot(case_district, aes(x = district, y = percentage, fill = district)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Number of Cases by District",
+       x = "District", y = "Number of Cases") +
+  theme_minimal()
+```
+2. Gender distrubution
+
+```{r}
+ggplot(df, aes(x = Sex,y=`Case No.` , fill = Sex)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Distribution by Sex",
+       x = "Sex", y = "Number of Cases") +
+  theme_minimal()
+```
+3. Outcome and recovery rate
+
+```{r}
+df$Outcome <- case_when( tolower(df$Outcome) %in% c("admitted", "Admitted") ~ "Admitted", tolower(df$Outcome) %in% c("Died", "died") ~ "Died", TRUE ~ df$Outcome)
+df$Outcome[is.na(df$Outcome)] <- "Unknow"
+ggplot(df, aes(x = Outcome,y=`Case No.` , fill = Outcome)) +
+  geom_bar(stat = "identity", na.rm = TRUE) +
+  labs(title = "Outcome and recovery rate",
+       x = "Outcome", y = "Number of Cases") +
+  theme_minimal()
+```
+
+4. Water treatment graph
+
+```{r}
+df$`Water treatment` <- case_when( tolower(df$`Water treatment`) %in% c("None", "none") ~ "None", TRUE ~ df$`Water treatment`)
+df$`Water treatment`[is.na(df$`Water treatment`)] <- "Unknow"
+ggplot(df, aes(x = `Water treatment`,y=`Case No.` , fill = `Water treatment`)) +
+  geom_bar(stat = "identity", na.rm = TRUE) +
+  labs(title = "Water treatment",
+       x = "Water treatment", y = "Number of Cases") +
+  theme_minimal()
+```
+5. Water source
+
+```{r}
+df$`Water source` <- case_when( tolower(df$`Water source`) %in% c("improved", "IMPROVED") ~ "Improved",tolower(df$`Water source`) %in% c("unimproved", "Unimproved") ~ "Unimproved", TRUE ~ df$`Water source`)
+df$`Water source`[is.na(df$`Water source`)] <- "Unknow"
+ggplot(df, aes(x = `Water source`,y=`Case No.` , fill = `Water source`)) +
+  geom_bar(stat = "identity", na.rm = TRUE) +
+  labs(title = "Water source visualization",
+       x = "Water source", y = "Number of Cases") +
+  theme_minimal()
+```
+
+6. Status
+
+```{r}
+df$Status <- case_when( tolower(df$Status) %in% c("died", "Died") ~ "Died", TRUE ~ df$Status)
+df$Status[is.na(df$Status)] <- "Unknow"
+ggplot(df, aes(x = Status,y=`Case No.` , fill = Status)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Status visualization",
+       x = "Status", y = "Number of Cases") +
+  theme_minimal()
+```
+# 6. The risk factor driving the spread
+
+The risk is the water treatment and water source as we can see from the graph, the percentages are high.
+
+# 7. Recommandations
+
+- provide better water sources
+- provide better water treatment 
+
+For district 1 and district 2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
